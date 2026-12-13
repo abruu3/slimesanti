@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>slimesanti</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ================= TIPOGRAFÍA NEWSTAR ================= */
+  @font-face{
+    font-family:'NewStar';
+    src:local('NewStar'), local('New Star'),
+        url('newstar.otf'), url('newstar.ttf');
+    font-weight:100 900;
+    font-display:swap;
+  }
+
+  :root{
+    --celeste:#1fd0ee;
+    --lima:#c4f53b;
+    --naranja:#ff8c2a;
+    --blanco:#f4f1ea;
+    --tinta:#1b1b1b;
+    --newstar:'NewStar', 'Archivo Black', sans-serif;
+    --arial:Arial, Helvetica, sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{overflow-x:hidden}
+  @supports (overflow-x:clip){
+    html,body{overflow-x:clip}
+  }
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--celeste);
+    color:var(--tinta);
+    font-family:'Space Mono',monospace;
+  }
+  body.bloqueado{overflow:hidden}
+
+  /* ================= FILTRO VINTAGE ================= */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    pointer-events:none;
+    z-index:110;
+    opacity:.35;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  body::after{
+    content:"";
+    position:fixed;inset:0;
+    pointer-events:none;
+    z-index:109;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.28) 100%);
+  }
+
+  .goo{filter:url(#goo)}
+
+  /* ================= BOTONES BRILLOSOS (estilo aqua) ================= */
+  .btn{
+    position:relative;
+    z-index:0;
+    display:inline-block;
+    padding:15px 38px;
+    border-radius:999px;
+    border:2px solid var(--c-oscuro);
+    background:linear-gradient(180deg, var(--c-claro) 0%, var(--c) 55%, var(--c-oscuro) 100%);
+    box-shadow:
+      0 10px 22px var(--brillo),
+      inset 0 -5px 10px rgba(0,0,0,.18);
+    font-family:var(--arial);
+    font-weight:400;
+    font-size:1rem;
+    letter-spacing:.1em;
+    color:var(--tinta);
+    text-align:center;
+    text-decoration:none;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:transform .2s, box-shadow .2s;
+  }
+  span.btn{cursor:default}
+  .btn::before{
+    content:"";
+    position:absolute;
+    left:9%;right:9%;top:3px;
+    height:46%;
+    border-radius:999px;
+    background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.15));
+    z-index:-1;
+    pointer-events:none;
+  }
+  .btn:hover{
+    transform:translateY(-3px);
+    box-shadow:
+      0 16px 30px var(--brillo),
+      inset 0 -5px 10px rgba(0,0,0,.18);
+  }
+  .btn-lima{
+    --c:#c4f53b; --c-claro:#ecffb0; --c-oscuro:#86b80f; --brillo:rgba(196,245,59,.65);
+  }
+  .btn-naranja{
+    --c:#ff8c2a; --c-claro:#ffd0a3; --c-oscuro:#cc5e05; --brillo:rgba(255,140,42,.6);
+  }
+  .btn-blanco{
+    --c:#f4f1ea; --c-claro:#ffffff; --c-oscuro:#bdb7aa; --brillo:rgba(255,255,255,.45);
+  }
+  .botones{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+
+  /* ================= INTRO: SLIME CAYENDO ================= */
+  #intro{
+    position:fixed;inset:0;
+    z-index:100;
+    cursor:pointer;
+    overflow:hidden;
+    animation:rellenar .3s linear 2.4s forwards;
+  }
+  @keyframes rellenar{to{background:var(--lima)}}
+  #caida{
+    position:absolute;
+    top:0;bottom:0;
+    left:-80px;right:-80px;
+    overflow:hidden;
+  }
+  .chorro{
+    position:absolute;top:-20px;
+    height:0;
+    background:var(--lima);
+    border-radius:0 0 999px 999px;
+    animation:caer var(--t) cubic-bezier(.6,0,.35,1) var(--d) forwards;
+  }
+  @keyframes caer{to{height:140vh}}
+  .gota{
+    position:absolute;top:-60px;
+    border-radius:50%;
+    background:var(--lima);
+    animation:gotaCae var(--t) ease-in var(--d) forwards;
+  }
+  @keyframes gotaCae{to{transform:translateY(130vh)}}
+
+  #intro-logo{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    text-align:center;
+    padding:20px;
+    opacity:0;
+    animation:aparecer .6s ease-out 2.2s forwards;
+  }
+  .logo-intro{
+    display:block;
+    width:min(760px,88vw);
+    height:auto;
+  }
+  #intro-logo p{
+    margin-top:20px;
+    font-family:var(--arial);
+    font-weight:400;
+    font-size:clamp(.7rem,1.8vw,.9rem);
+    letter-spacing:.3em;
+    animation:titilar 1.4s ease-in-out 2.8s infinite;
+  }
+  @keyframes titilar{
+    0%,100%{opacity:1}
+    50%{opacity:.3}
+  }
+  @keyframes aparecer{
+    from{opacity:0;transform:scale(1.15)}
+    to{opacity:1;transform:scale(1)}
+  }
+  #intro.salir{animation:escurrir 1.1s cubic-bezier(.7,0,.3,1) forwards;background:var(--lima)}
+  @keyframes escurrir{to{transform:translateY(110%)}}
+
+  /* ================= TECHO QUE GOTEA ================= */
+  .techo-solido{
+    position:absolute;
+    top:0;left:0;right:0;
+    height:24px;
+    background:var(--lima);
+    z-index:7;
+    pointer-events:none;
+  }
+  .techo{
+    position:absolute;
+    top:0;
+    left:-80px;right:-80px;
+    height:320px;
+    pointer-events:none;
+    z-index:6;
+    overflow:hidden;
+  }
+  .techo .barra{
+    position:absolute;top:0;left:0;right:0;
+    height:30px;
+    background:var(--lima);
+  }
+  .hilo{
+    position:absolute;top:0;
+    background:var(--lima);
+    border-radius:0 0 999px 999px;
+    transform-origin:top;
+    animation:estirar var(--t) ease-in-out var(--d) infinite alternate;
+  }
+  @keyframes estirar{
+    from{transform:scaleY(.6)}
+    to{transform:scaleY(1.25)}
+  }
+  .caidita{
+    position:absolute;
+    border-radius:50%;
+    background:var(--lima);
+    animation:caidita var(--t) ease-in var(--d) infinite;
+  }
+  @keyframes caidita{
+    0%{transform:translateY(0);opacity:1}
+    85%{opacity:1}
+    100%{transform:translateY(260px);opacity:0}
+  }
+
+  /* ================= HERO ================= */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:40px;
+    padding:150px 5vw 100px;
+    overflow:visible;
+  }
+
+  .estrella{
+    position:absolute;
+    z-index:1;
+    width:210px;
+    aspect-ratio:1;
+    background:var(--lima);
+    clip-path:polygon(50% 0%,61% 25%,85% 15%,75% 39%,100% 50%,75% 61%,85% 85%,61% 75%,50% 100%,39% 75%,15% 85%,25% 61%,0% 50%,25% 39%,15% 15%,39% 25%);
+    animation:girar var(--vel) linear infinite;
+  }
+  .e1{left:4vw;bottom:50px;--vel:30s}
+  .e2{right:4vw;top:430px;--vel:24s;animation-direction:reverse}
+  @keyframes girar{to{transform:rotate(360deg)}}
+
+  .nombre{
+    position:relative;
+    z-index:3;
+    animation:tambaleo 4s ease-in-out infinite;
+  }
+  .nombre img{
+    display:block;
+    width:min(800px,90vw);
+    height:auto;
+  }
+  @keyframes tambaleo{
+    0%,100%{transform:rotate(-2deg)}
+    50%{transform:rotate(2deg)}
+  }
+
+  .marco{
+    position:relative;
+    z-index:2;
+    width:min(620px,92vw);
+    background:var(--blanco);
+    padding:14px 14px 70px;
+    box-shadow:12px 12px 0 rgba(0,0,0,.22);
+    transform:rotate(-1.5deg);
+  }
+  .cuadros{
+    position:absolute;
+    top:-26px;left:16%;
+    width:45%;height:44px;
+    background:conic-gradient(var(--tinta) 25%, #fff 0 50%, var(--tinta) 0 75%, #fff 0) 0 0/28px 28px;
+  }
+  .marco video{
+    position:relative;
+    display:block;
+    width:100%;
+    aspect-ratio:1;
+    object-fit:cover;
+    background:var(--tinta);
+    filter:sepia(.25) saturate(.85) contrast(1.1);
+  }
+  .mancha{
+    position:absolute;
+    top:-60px;left:-70px;
+    width:180px;
+    transform:rotate(-12deg);
+  }
+  .mancha-2{
+    top:auto;left:auto;
+    right:-60px;bottom:90px;
+    width:140px;
+    transform:rotate(25deg);
+  }
+  .frase{
+    position:absolute;
+    left:0;right:0;bottom:16px;
+    text-align:center;
+    font-family:var(--newstar);
+    font-weight:700;
+    font-size:clamp(1.1rem,3.8vw,2.2rem);
+    color:var(--celeste);
+    -webkit-text-stroke:2px var(--tinta);
+    paint-order:stroke fill;
+    letter-spacing:.01em;
+  }
+  .frase span{color:var(--lima)}
+
+  .sello{
+    position:absolute;
+    right:5vw;bottom:40px;
+    background:#fff;
+    border:2px solid var(--tinta);
+    padding:8px 10px 6px;
+    font-family:var(--arial);
+    font-weight:400;
+    font-size:.7rem;
+    letter-spacing:.12em;
+    text-align:center;
+    transform:rotate(3deg);
+    z-index:3;
+  }
+  .barras{
+    height:38px;
+    margin-bottom:5px;
+    background:repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 4px, var(--tinta) 4px 5px, transparent 5px 8px, var(--tinta) 8px 11px, transparent 11px 13px);
+  }
+
+  /* ================= CINTA ================= */
+  .cinta{
+    background:var(--lima);
+    border-top:4px solid var(--tinta);
+    border-bottom:4px solid var(--tinta);
+    overflow:hidden;
+    white-space:nowrap;
+    padding:14px 0;
+    font-family:var(--newstar);
+    font-weight:700;
+    font-size:2rem;
+    color:var(--tinta);
+    transform:rotate(-2deg);
+    margin:20px -20px;
+    position:relative;
+    z-index:4;
+  }
+  .cinta span{display:inline-block;animation:correr 18s linear infinite}
+  @keyframes correr{to{transform:translateX(-50%)}}
+
+  section.bloque{padding:100px 5vw;overflow:visible}
+
+  /* ================= TÍTULOS: TUS DISEÑOS (MISMA ALTURA) ================= */
+  .titulo-wrap{
+    display:flex;
+    justify-content:center;
+    margin-bottom:60px;
+  }
+  .titulo-img{
+    display:block;
+    height:clamp(95px, 17vw, 220px);
+    width:auto;
+    max-width:100%;
+    object-fit:contain;
+  }
+
+  /* ================= ÁLBUM ================= */
+  .tema{
+    max-width:1000px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:40px;
+    align-items:center;
+    background:var(--blanco);
+    border:4px solid var(--tinta);
+    border-radius:24px;
+    box-shadow:12px 12px 0 var(--tinta);
+    padding:30px;
+  }
+  .portada{
+    aspect-ratio:1;
+    border:4px solid var(--tinta);
+    border-radius:16px;
+    overflow:hidden;
+    transform:rotate(-2deg);
+    transition:transform .3s;
+  }
+  .portada:hover{transform:rotate(0deg) scale(1.03)}
+  .portada img{
+    display:block;
+    width:100%;height:100%;
+    object-fit:cover;
+  }
+  .tema-info{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    min-width:0;
+  }
+  .etiqueta{
+    display:block;
+    font-family:var(--newstar);
+    font-weight:700;
+    font-size:1rem;
+    letter-spacing:.15em;
+    color:var(--naranja);
+  }
+  .season-img{
+    display:block;
+    width:100%;
+    max-width:400px;
+    height:auto;
+    margin:12px auto 10px;
+  }
+  .texto{
+    margin:6px 0 26px;
+    font-family:var(--arial);
+    font-weight:400;
+    font-size:.9rem;
+    letter-spacing:.03em;
+    line-height:1.5;
+    text-align:center;
+  }
+  .tema .botones{justify-content:center}
+
+  /* ================= LO MÁS ESCUCHADO ================= */
+  #musica{padding-top:40px}
+  .grilla{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 260px));
+    justify-content:center;
+    gap:44px;
+    max-width:960px;
+    margin:0 auto 56px;
+  }
+  .tapa{
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    color:var(--tinta);
+  }
+  .tapa-img{
+    aspect-ratio:1;
+    border:4px solid var(--tinta);
+    border-radius:16px;
+    overflow:hidden;
+    background:var(--blanco);
+    box-shadow:8px 8px 0 var(--tinta);
+    transition:transform .25s, box-shadow .25s;
+  }
+  .tapa-img img{
+    display:block;
+    width:100%;height:100%;
+    object-fit:cover;
+  }
+  .tapa:hover .tapa-img{
+    transform:translateY(-6px) rotate(-2deg);
+    box-shadow:12px 14px 0 var(--tinta);
+  }
+  .tapa strong{
+    display:block;
+    margin-top:20px;
+    font-family:var(--newstar);
+    font-weight:700;
+    font-size:1.35rem;
+    letter-spacing:.03em;
+  }
+  .tapa small{
+    display:block;
+    margin-top:4px;
+    font-family:var(--arial);
+    font-weight:400;
+    font-size:.75rem;
+    letter-spacing:.15em;
+  }
+
+  /* ================= SHOWS ================= */
+  .shows-caja{
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:minmax(260px,380px) 1fr;
+    gap:50px;
+    align-items:center;
+    background:var(--naranja);
+    color:var(--tinta);
+    border:4px solid var(--tinta);
+    border-radius:28px;
+    padding:44px;
+  }
+  .shows-info{min-width:0}
+  .show-video{
+    position:relative;
+    background:var(--blanco);
+    padding:12px 12px 44px;
+    transform:rotate(-2deg);
+    box-shadow:8px 8px 0 rgba(0,0,0,.25);
+  }
+  .show-video .cuadros{top:-20px;left:12%;height:32px;width:50%;background-size:22px 22px}
+  .show-video video{
+    display:block;
+    width:100%;
+    aspect-ratio:4/5;
+    object-fit:cover;
+    background:#000;
+    filter:sepia(.25) saturate(.85) contrast(1.1);
+  }
+  .upcoming-img{
+    display:block;
+    width:100%;
+    max-width:560px;
+    height:auto;
+    margin-bottom:40px;
+  }
+
+  .tabla-head,
+  .fila{
+    display:grid;
+    grid-template-columns:1fr 1.5fr 210px;
+    align-items:center;
+    gap:16px;
+  }
+  .tabla-head{
+    font-family:var(--arial);
+    font-weight:400;
+    font-size:.75rem;
+    letter-spacing:.15em;
+    padding-bottom:10px;
+  }
+  .tabla-head span:nth-child(2),
+  .tabla-head span:nth-child(3){text-align:center}
+  .fila{
+    padding:22px 0;
+    border-top:2px dashed rgba(27,27,27,.35);
+  }
+  .fecha{font-family:'Archivo Black',sans-serif;font-size:1rem}
+  .lugar{text-align:center}
+  .lugar strong{
+    display:block;
+    font-family:var(--newstar);
+    font-weight:700;
+    font-size:1.35rem;
+  }
+  .lugar small{
+    display:block;
+    margin-top:4px;
+    font-family:var(--arial);
+    font-weight:400;
+    font-size:.75rem;
+    letter-spacing:.12em;
+  }
+  .fila .btn{
+    justify-self:center;
+    width:190px;
+    padding-left:0;
+    padding-right:0;
+  }
+
+  /* ================= FOOTER ================= */
+  footer{
+    padding:30px 5vw 40px;
+    text-align:center;
+  }
+  footer small{
+    font-family:var(--arial);
+    font-weight:400;
+    font-size:.8rem;
+    letter-spacing:.15em;
+  }
+
+  /* Gotita al hacer clic */
+  .salpicon{
+    position:fixed;
+    width:18px;height:24px;
+    background:var(--lima);
+    border:2px solid var(--tinta);
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    pointer-events:none;
+    z-index:80;
+    animation:salpicar 1.2s ease-in forwards;
+  }
+  @keyframes salpicar{
+    0%{transform:translateY(0) scale(.4)}
+    15%{transform:translateY(0) scale(1)}
+    100%{transform:translateY(60vh) scale(.6);opacity:0}
+  }
+
+  /* ================= CELULAR ================= */
+  @media (max-width:800px){
+    .hero{padding:130px 7vw 90px}
+    section.bloque{padding:60px 7vw}
+    #musica{padding-top:30px}
+
+    .estrella{width:90px}
+    .e1{left:3vw;bottom:24px}
+    .e2{right:3vw;top:340px}
+
+    .marco video{z-index:2}
+    .cuadros{z-index:3}
+    .mancha{
+      z-index:1;
+      width:90px;
+      top:-34px;
+      left:-30px;
+    }
+    .mancha-2{
+      z-index:1;
+      width:80px;
+      right:-24px;
+      bottom:70px;
+    }
+    .marco{padding:10px 10px 52px}
+    .sello{display:none}
+
+    .cinta{font-size:1.3rem;padding:10px 0}
+
+    .titulo-wrap{margin-bottom:34px}
+
+    .tema{
+      grid-template-columns:40% 1fr;
+      gap:14px;
+      padding:14px;
+      border-radius:18px;
+      box-shadow:7px 7px 0 var(--tinta);
+    }
+    .portada{border-width:3px;border-radius:10px}
+    .etiqueta{font-size:clamp(.55rem,2.4vw,.8rem);letter-spacing:.1em}
+    .season-img{margin:6px auto 4px}
+    .texto{font-size:clamp(.58rem,2.5vw,.8rem);margin:2px 0 12px;line-height:1.35}
+    .tema .botones{gap:8px}
+    .tema .btn{padding:8px 14px;font-size:clamp(.55rem,2.4vw,.75rem)}
+
+    .grilla{grid-template-columns:repeat(2,1fr);gap:22px;margin-bottom:36px}
+    .tapa strong{font-size:1.05rem}
+
+    .shows-caja{
+      grid-template-columns:38% 1fr;
+      gap:14px;
+      padding:16px 14px;
+      border-radius:18px;
+    }
+    .show-video{padding:6px 6px 18px}
+    .show-video .cuadros{top:-12px;height:20px;background-size:14px 14px}
+    .upcoming-img{margin:0 auto 12px}
+    .tabla-head{display:none}
+    .fila{
+      grid-template-columns:1fr;
+      text-align:center;
+      gap:6px;
+      padding:10px 0;
+    }
+    .fecha{font-size:clamp(.6rem,2.6vw,.85rem)}
+    .lugar strong{font-size:clamp(.75rem,3.2vw,1rem)}
+    .lugar small{font-size:clamp(.5rem,2.2vw,.65rem)}
+    .fila .btn{
+      width:auto;
+      padding:7px 16px;
+      font-size:clamp(.55rem,2.4vw,.72rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce){
+    #intro{display:none}
+  }
+</style>
+</head>
+<body class="bloqueado">
+
+<svg width="0" height="0" style="position:absolute">
+  <filter id="goo">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur"/>
+    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/>
+  </filter>
+</svg>
+
+<!-- ============ INTRO ============ -->
+<div id="intro">
+  <div id="caida" class="goo"></div>
+  <div id="intro-logo">
+    <img class="logo-intro" src="letrasblancas.png" alt="slimesanti">
+    <p>CLIC PARA ENTRAR</p>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="techo-solido"></div>
+  <div class="techo goo" id="techo">
+    <div class="barra"></div>
+  </div>
+
+  <div class="estrella e1"></div>
+  <div class="estrella e2"></div>
+
+  <h1 class="nombre">
+    <img src="letrasanti.png" alt="slimesanti">
+  </h1>
+
+  <div class="marco">
+    <div class="cuadros"></div>
+
+    <video src="slimeverde.mp4" autoplay muted loop playsinline></video>
+
+    <svg class="mancha" viewBox="0 0 200 200">
+      <path fill="#ff8c2a" stroke="#1b1b1b" stroke-width="5" d="M100 30c15 0 18-25 32-20s-2 28 10 36 32-8 38 6-22 18-18 34 30 14 24 30-30 2-38 14 4 36-12 40-18-28-34-26-22 30-38 22 2-30-10-40-34 6-36-10 24-20 20-36-28-20-16-32 30 6 40-6-4-34 12-38 18 26 30 26z"/>
+      <circle cx="175" cy="38" r="10" fill="#ff8c2a" stroke="#1b1b1b" stroke-width="4"/>
+      <circle cx="22" cy="165" r="8" fill="#ff8c2a" stroke="#1b1b1b" stroke-width="4"/>
+    </svg>
+
+    <svg class="mancha mancha-2" viewBox="0 0 200 200">
+      <path fill="#ff8c2a" stroke="#1b1b1b" stroke-width="5" d="M100 30c15 0 18-25 32-20s-2 28 10 36 32-8 38 6-22 18-18 34 30 14 24 30-30 2-38 14 4 36-12 40-18-28-34-26-22 30-38 22 2-30-10-40-34 6-36-10 24-20 20-36-28-20-16-32 30 6 40-6-4-34 12-38 18 26 30 26z"/>
+      <circle cx="175" cy="38" r="10" fill="#ff8c2a" stroke="#1b1b1b" stroke-width="4"/>
+      <circle cx="22" cy="165" r="8" fill="#ff8c2a" stroke="#1b1b1b" stroke-width="4"/>
+    </svg>
+
+    <p class="frase">HAVE THE <span>SLIME</span> OF YOUR LIFE!</p>
+  </div>
+
+  <div class="sello">
+    <div class="barras"></div>
+    LIMITED EDITION
+  </div>
+</header>
+
+<!-- ============ CINTA ============ -->
+<div class="cinta">
+  <span>
+    NEW MUSIC ✦ UPCOMING ✦ NEW MUSIC ✦ UPCOMING ✦ NEW MUSIC ✦ UPCOMING ✦
+    NEW MUSIC ✦ UPCOMING ✦ NEW MUSIC ✦ UPCOMING ✦ NEW MUSIC ✦ UPCOMING ✦
+  </span>
+</div>
+
+<!-- ============ ÚLTIMO LANZAMIENTO: SLIME SEASON ============ -->
+<section class="bloque" id="album">
+  <div class="titulo-wrap">
+    <img class="titulo-img" src="letras.png" alt="Último lanzamiento">
+  </div>
+
+  <div class="tema">
+    <div class="portada">
+      <img src="slimeimagen.jpg" alt="Portada del álbum SLIME SEASON">
+    </div>
+    <div class="tema-info">
+      <p class="etiqueta">NUEVO ÁLBUM</p>
+      <h3><img class="season-img" src="season.png" alt="SLIME SEASON"></h3>
+      <p class="texto">Ya está disponible en todas las plataformas.</p>
+      <div class="botones">
+        <a class="btn btn-lima" href="https://open.spotify.com/album/5efFWvpVxPqe1yA7J2JOE4" target="_blank">SPOTIFY</a>
+        <a class="btn btn-naranja" href="https://youtube.com/playlist?list=PLCif5w1Kdsp4&si=y84olL3O3nAkn2w6" target="_blank">YOUTUBE</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LO MÁS ESCUCHADO ============ -->
+<section class="bloque" id="musica">
+  <div class="titulo-wrap">
+    <img class="titulo-img" src="escuchado.png" alt="Lo más escuchado">
+  </div>
+
+  <div class="grilla">
+
+    <!-- ===== Para agregar otro: copiá desde aquí... ===== -->
+    <a class="tapa" href="https://open.spotify.com/intl-es/album/28B6GqpAzbogXniQjYirqx" target="_blank">
+      <div class="tapa-img">
+        <img src="friendzone.jpg" alt="Tapa de Friendzone"
+             onerror="this.onerror=null; this.src='friendzone.png';">
+      </div>
+      <strong>FRIENDZONE</strong>
+      <small>SINGLE</small>
+    </a>
+    <!-- ===== ...hasta aquí ===== -->
+
+    <a class="tapa" href="https://open.spotify.com/intl-es/album/1MmEMSILqRr9AVCgBn8B9S" target="_blank">
+      <div class="tapa-img">
+        <img src="dope.jpg" alt="Tapa de Dope"
+             onerror="this.onerror=null; this.src='dope.png';">
+      </div>
+      <strong>DOPE</strong>
+      <small>SINGLE</small>
+    </a>
+
+  </div>
+
+  <div class="botones">
+    <a class="btn btn-lima" href="https://open.spotify.com/artist/7m6juwK6xeE8csPoZ5MGK6" target="_blank">VER TODO EN SPOTIFY</a>
+  </div>
+</section>
+
+<!-- ============ SHOWS ============ -->
+<section class="bloque" id="shows">
+  <div class="shows-caja">
+
+    <div class="show-video">
+      <div class="cuadros"></div>
+      <video src="slimesantiniceto.mp4" autoplay muted loop playsinline></video>
+    </div>
+
+    <div class="shows-info">
+      <h2><img class="upcoming-img" src="upcomingshow.png" alt="UPCOMING SHOWS"></h2>
+
+      <div class="tabla-head">
+        <span>FECHA</span>
+        <span>LUGAR</span>
+        <span>ENTRADAS</span>
+      </div>
+
+      <!-- ===== Para agregar un show: copiá desde aquí... ===== -->
+      <div class="fila">
+        <span class="fecha">10 DIC 2026</span>
+        <div class="lugar">
+          <strong>NICETO CLUB</strong>
+          <small>BUENOS AIRES · x VANS</small>
+        </div>
+        <span class="btn btn-blanco">FINALIZADO</span>
+      </div>
+      <!-- ===== ...hasta aquí ===== -->
+
+      <div class="fila">
+        <span class="fecha">PRONTO</span>
+        <div class="lugar">
+          <strong>NUEVAS FECHAS</strong>
+          <small>ATENTOS A LAS REDES</small>
+        </div>
+        <span class="btn btn-lima">SOON</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <small>© 2026 SLIMESANTI</small>
+</footer>
+
+<script>
+  /* ================= INTRO: chorros de slime ================= */
+  const intro = document.getElementById('intro');
+  const caida = document.getElementById('caida');
+
+  let x = -5;
+  while (x < 105) {
+    const ancho = 4 + Math.random() * 8;
+    const chorro = document.createElement('div');
+    chorro.className = 'chorro';
+    chorro.style.left = x + '%';
+    chorro.style.width = (ancho + 3) + '%';
+    chorro.style.setProperty('--d', (Math.random() * 0.7) + 's');
+    chorro.style.setProperty('--t', (1 + Math.random() * 0.8) + 's');
+    caida.appendChild(chorro);
+    x += ancho;
+  }
+
+  for (let i = 0; i < 14; i++) {
+    const gota = document.createElement('div');
+    gota.className = 'gota';
+    const tam = 20 + Math.random() * 40;
+    gota.style.width = tam + 'px';
+    gota.style.height = tam + 'px';
+    gota.style.left = (Math.random() * 100) + '%';
+    gota.style.setProperty('--d', (Math.random() * 1.2) + 's');
+    gota.style.setProperty('--t', (0.9 + Math.random() * 0.6) + 's');
+    caida.appendChild(gota);
+  }
+
+  /* La intro solo se va cuando la persona hace clic */
+  let introTerminada = false;
+  function cerrarIntro() {
+    if (introTerminada) return;
+    introTerminada = true;
+    intro.classList.add('salir');
+    setTimeout(() => {
+      intro.remove();
+      document.body.classList.remove('bloqueado');
+    }, 1100);
+  }
+  intro.addEventListener('click', cerrarIntro);
+
+  /* ================= TECHO QUE GOTEA (de borde a borde) ================= */
+  const techo = document.getElementById('techo');
+  let pos = -2;
+  while (pos < 102) {
+    const hilo = document.createElement('div');
+    hilo.className = 'hilo';
+    const ancho = 18 + Math.random() * 30;
+    const alto = 40 + Math.random() * 90;
+    hilo.style.left = pos + '%';
+    hilo.style.width = ancho + 'px';
+    hilo.style.height = alto + 'px';
+    hilo.style.setProperty('--t', (2 + Math.random() * 3) + 's');
+    hilo.style.setProperty('--d', (-Math.random() * 3) + 's');
+    techo.appendChild(hilo);
+
+    if (Math.random() > 0.5) {
+      const c = document.createElement('div');
+      c.className = 'caidita';
+      const tam = 10 + Math.random() * 12;
+      c.style.width = tam + 'px';
+      c.style.height = tam + 'px';
+      c.style.left = 'calc(' + pos + '% + ' + (ancho / 2 - tam / 2) + 'px)';
+      c.style.top = (alto - 10) + 'px';
+      c.style.setProperty('--t', (2.5 + Math.random() * 3) + 's');
+      c.style.setProperty('--d', (Math.random() * 4) + 's');
+      techo.appendChild(c);
+    }
+    pos += 5 + Math.random() * 7;
+  }
+
+  /* ================= GOTITA AL HACER CLIC ================= */
+  document.addEventListener('click', (e) => {
+    if (!introTerminada) return;
+    const g = document.createElement('div');
+    g.className = 'salpicon';
+    g.style.left = (e.clientX - 9) + 'px';
+    g.style.top = (e.clientY - 12) + 'px';
+    document.body.appendChild(g);
+    setTimeout(() => g.remove(), 1200);
+  });
+</script>
+</body>
+</html>
